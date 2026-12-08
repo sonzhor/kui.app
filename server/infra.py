@@ -56,9 +56,11 @@ MAX_SYNC_BYTES = 256 * 1024
 class SyncStore:
     """Хранит прогресс по секретному ключу синхронизации. На диске — только sha256 ключа."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, max_files: int | None = None):
         self.root = root
         self.lock = threading.Lock()
+        # Без потолка любой может создавать новые ключи и забить диск сервера.
+        self.max_files = max_files if max_files is not None else int(os.environ.get("KUI_SYNC_MAX_FILES", "5000"))
 
     def _path(self, key: str) -> Path:
         if not SYNC_KEY_RE.match(key or ""):
@@ -72,6 +74,8 @@ class SyncStore:
             raise ValueError("Деректер көлемі тым үлкен")
         with self.lock:
             self.root.mkdir(parents=True, exist_ok=True)
+            if not p.exists() and self.max_files and sum(1 for _ in self.root.glob("*.json")) >= self.max_files:
+                raise ValueError("Сервердегі орын толды, синхрондау уақытша қолжетімсіз")
             tmp = p.with_suffix(".tmp")
             tmp.write_text(blob, encoding="utf-8")
             os.replace(tmp, p)

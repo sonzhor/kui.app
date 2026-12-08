@@ -43,9 +43,10 @@ GOOD = {"history": [{"role": "user", "text": "Тілің өткір екен, қ
 
 
 class ServerCase(unittest.TestCase):
-    def start(self, provider, ai_per_minute=20):
+    def start(self, provider, ai_per_minute=20, trust_proxy=False, ai_daily=0):
         self.tmp = tempfile.TemporaryDirectory()
-        app = App(provider=provider, sync_root=Path(self.tmp.name), ai_per_minute=ai_per_minute)
+        app = App(provider=provider, sync_root=Path(self.tmp.name), ai_per_minute=ai_per_minute,
+                  trust_proxy=trust_proxy, ai_daily=ai_daily)
         self.httpd = serve("127.0.0.1", 0, app)
         self.port = self.httpd.server_address[1]
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
@@ -139,6 +140,24 @@ class TestApi(ServerCase):
     def test_rate_limit(self):
         self.start(FakeProvider({"lines": ["a", "b"], "gist": "", "link": ""}), ai_per_minute=2)
         codes = [self.call("/api/rival/generate", GOOD)[0] for _ in range(3)]
+        self.assertEqual(codes[-1], 429)
+
+    def test_rate_limit_per_real_ip_behind_proxy(self):
+        """За прокси все запросы приходят с одного адреса: лимит должен считаться по реальному IP."""
+        self.start(FakeProvider({"lines": ["a", "b"], "gist": "", "link": ""}), ai_per_minute=2, trust_proxy=True)
+        a = [self.call("/api/rival/generate", GOOD, headers={"X-Real-IP": "1.1.1.1"})[0] for _ in range(3)]
+        b = self.call("/api/rival/generate", GOOD, headers={"X-Real-IP": "2.2.2.2"})[0]
+        self.assertEqual(a[-1], 429)
+        self.assertNotEqual(b, 429)
+
+    def test_proxy_headers_ignored_when_not_trusted(self):
+        self.start(FakeProvider({"lines": ["a", "b"], "gist": "", "link": ""}), ai_per_minute=2)
+        codes = [self.call("/api/rival/generate", GOOD, headers={"X-Real-IP": f"9.9.9.{i}"})[0] for i in range(3)]
+        self.assertEqual(codes[-1], 429)  # подделка заголовка не обходит лимит
+
+    def test_daily_ai_cap(self):
+        self.start(FakeProvider({"lines": ["a", "b"], "gist": "", "link": ""}), ai_per_minute=50, trust_proxy=True, ai_daily=2)
+        codes = [self.call("/api/rival/generate", GOOD, headers={"X-Real-IP": f"3.3.3.{i}"})[0] for i in range(3)]
         self.assertEqual(codes[-1], 429)
 
     def test_judge(self):
@@ -246,6 +265,15 @@ class TestUnits(unittest.TestCase):
             p.write_text("# c\nKUI_TEST_X='1'\nBAD\n", encoding="utf-8")
             load_dotenv(p)
             self.assertEqual(os.environ.pop("KUI_TEST_X"), "1")
+
+    def test_sync_file_cap(self):
+        with tempfile.TemporaryDirectory() as d:
+            s = SyncStore(Path(d), max_files=2)
+            s.put("a" * 40, {})
+            s.put("b" * 40, {})
+            s.put("a" * 40, {"x": 1})  # перезапись существующего ключа разрешена
+            with self.assertRaises(ValueError):
+                s.put("c" * 40, {})
 
     def test_sync_size_limit(self):
         with tempfile.TemporaryDirectory() as d:

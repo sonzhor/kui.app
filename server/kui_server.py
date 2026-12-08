@@ -65,17 +65,39 @@ ERROR_STATUS = {
 class App:
     """Состояние сервера; провайдер и хранилище можно подменить в тестах."""
 
-    def __init__(self, provider=None, sync_root: Path | None = None, ai_per_minute: int = 20):
+    def __init__(self, provider=None, sync_root: Path | None = None, ai_per_minute: int = 20,
+                 trust_proxy: bool | None = None, ai_daily: int | None = None):
         self.provider = provider or get_provider()
         self.sync = SyncStore(sync_root or ROOT / "data" / "sync")
         self.ai_limit = RateLimiter(ai_per_minute, ai_per_minute)
         self.sync_limit = RateLimiter(30, 30)
+        # За прокси (Railway, Render, nginx) client_address — это адрес прокси, общий для всех.
+        # Тогда лимит «на IP» становится одним лимитом на весь сайт. Реальный адрес берём
+        # из заголовков прокси, но только если явно сказано, что прокси доверенный.
+        if trust_proxy is None:
+            trust_proxy = os.environ.get("KUI_TRUST_PROXY", "").strip().lower() in ("1", "true", "yes")
+        self.trust_proxy = trust_proxy
+        # Общий потолок запросов к модели: защищает платный ключ от выкачивания.
+        if ai_daily is None:
+            ai_daily = int(os.environ.get("KUI_AI_DAILY_LIMIT", "3000"))
+        self.ai_daily = RateLimiter(ai_daily, ai_daily / 1440.0) if ai_daily > 0 else None
 
 
 def make_handler(app: App):
     class Handler(BaseHTTPRequestHandler):
         server_version = "Kui/2.0"
         sys_version = ""
+        timeout = 30  # медленный клиент не держит поток вечно
+
+        def _client_ip(self):
+            if app.trust_proxy:
+                real = self.headers.get("X-Real-IP", "").strip()
+                if real:
+                    return real
+                fwd = [x.strip() for x in self.headers.get("X-Forwarded-For", "").split(",") if x.strip()]
+                if fwd:
+                    return fwd[-1]  # последний адрес добавил наш прокси, его не подделать
+            return self.client_address[0]
 
         def log_message(self, fmt, *args):  # без IP в логах
             sys.stderr.write("%s %s\n" % (self.command, fmt % args))
@@ -91,6 +113,8 @@ def make_handler(app: App):
             self.send_header("Permissions-Policy", "microphone=(self), camera=(), geolocation=()")
             self.send_header("Cross-Origin-Opener-Policy", "same-origin")
             self.send_header("Cache-Control", "no-cache")
+            if app.trust_proxy and self.headers.get("X-Forwarded-Proto", "") == "https":
+                self.send_header("Strict-Transport-Security", "max-age=31536000")
             for k, v in (extra or {}).items():
                 self.send_header(k, v)
             self.end_headers()
@@ -179,10 +203,13 @@ def make_handler(app: App):
             fn = routes.get(path)
             if not fn:
                 return self._error(HTTPStatus.NOT_FOUND, "not_found", "Мұндай API әдісі жоқ")
-            ip = self.client_address[0]
-            limiter = app.sync_limit if path.startswith("/api/sync") else app.ai_limit
+            ip = self._client_ip()
+            is_sync = path.startswith("/api/sync")
+            limiter = app.sync_limit if is_sync else app.ai_limit
             if not limiter.allow(ip):
                 return self._error(HTTPStatus.TOO_MANY_REQUESTS, "rate_limited", "Сұрау тым көп, бір минут күтіңіз")
+            if not is_sync and app.ai_daily and not app.ai_daily.allow("all"):
+                return self._error(HTTPStatus.TOO_MANY_REQUESTS, "rate_limited", "Бүгінгі ЖИ сұрауларының шегі бітті, кейінірек көріңіз")
             try:
                 body = self._read_json()
                 fn(body)
