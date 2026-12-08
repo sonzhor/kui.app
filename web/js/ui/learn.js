@@ -1,6 +1,6 @@
 // Экран «Үйрену»: задания дня, упражнения по уровням, рекомендации.
 
-import { h, fill, clear, toast, busyButton } from './dom.js';
+import { h, fill, clear, icon, toast, busyButton } from './dom.js';
 import { analysisPanel } from './verse.js';
 import { checkBadges } from './aytys.js';
 import { analyzeLine } from '../lang/analyze.js';
@@ -64,7 +64,8 @@ export function createLearn(ctx) {
 
   function renderGrid() {
     clear(grid);
-    Object.entries(EXERCISES).forEach(([id, ex]) => grid.append(h('button', { type: 'button', onclick: () => open(id) }, h('b', null, ex.name), h('span', null, ex.about))));
+    const symbols = { count: 'verse', rhyme: 'aytys', meterFix: 'music', couplet: 'learn', improv: 'target', rhythm: 'dombyra' };
+    Object.entries(EXERCISES).forEach(([id, ex]) => grid.append(h('button', { type: 'button', onclick: () => open(id) }, icon(symbols[id]), h('b', null, ex.name), h('span', null, ex.about))));
   }
 
   function renderAll() { renderLevel(); renderDaily(); renderAdvice(); renderGrid(); }
@@ -199,7 +200,13 @@ export function createLearn(ctx) {
 
   return {
     id: 'learn', title: 'Үйрену', root,
-    show() { renderAll(); },
+    show(params) {
+      renderAll();
+      if (params && params.dailyId) {
+        const task = ctx.daily().tasks.find(t => t.id === params.dailyId);
+        if (task) openTask(task);
+      }
+    },
     hide() { stopTimer(); },
   };
 }

@@ -6,8 +6,10 @@ import os
 
 from .base import Provider, ProviderError
 from .anthropic_provider import AnthropicProvider
+from .deepseek_provider import DeepSeekProvider
 
 REGISTRY = {
+    "deepseek": DeepSeekProvider,
     "anthropic": AnthropicProvider,
 }
 
@@ -23,7 +25,7 @@ class NoProvider(Provider):
 
 
 def get_provider() -> Provider:
-    name = os.environ.get("KUI_AI_PROVIDER", "anthropic").strip().lower()
+    name = os.environ.get("KUI_AI_PROVIDER", "deepseek").strip().lower()
     if name in ("none", "off", ""):
         return NoProvider()
     cls = REGISTRY.get(name)

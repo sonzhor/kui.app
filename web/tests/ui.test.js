@@ -44,6 +44,7 @@ if (hasDom) {
     const app = createApp({ storage, api: opts.api || fakeApi() });
     const hash = location.hash;
     app.router.start();
+    app.ctx.go('aytys');
     return { app, main, storage, cleanup: () => { main.remove(); history.replaceState(null, '', location.pathname + location.search + (hash || '')); } };
   }
 
@@ -209,6 +210,20 @@ if (hasDom) {
   });
 
   describe('Сценарии: навигация, обучение, настройки', () => {
+    test('главная открывает мастерские и разбор строфы', () => {
+      const { app, main, cleanup } = mountApp();
+      try {
+        app.ctx.go('home');
+        expect(main.querySelectorAll('.workshop').length).toBe(3);
+        app.ctx.go('verse');
+        const input = main.querySelector('#poem');
+        input.value = 'Ғылым таппай мақтанба\nОрын таппай баптанба';
+        input.dispatchEvent(new Event('input'));
+        expect(main.querySelectorAll('.verse-result').length).toBe(2);
+        expect(main.querySelector('#v-verse [role="status"]').textContent).toContain('Ұйқас');
+      } finally { cleanup(); }
+    });
+
     test('переход между экранами: виден один экран, заголовок вкладки меняется', () => {
       const { app, main, cleanup } = mountApp();
       try {
@@ -288,7 +303,7 @@ if (hasDom) {
         app.ctx.go('settings');
         const view = main.querySelector('#v-settings');
         await until(() => view.textContent.includes('қосылмаған'));
-        expect(view.textContent).toContain('ANTHROPIC_API_KEY');
+        expect(view.textContent).toContain('DEEPSEEK_API_KEY');
       } finally { cleanup(); }
     });
 

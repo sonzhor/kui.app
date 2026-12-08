@@ -14,7 +14,7 @@ export function drawTimeline(cv, { sched, onsets, result = null, now = null, tol
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, W, H);
   if (!sched) return;
-  const C = { fg: css('--fg'), mut: css('--mut'), soft: css('--soft'), acc: css('--acc'), gold: css('--gold'), err: css('--err'), ok: css('--ok') };
+  const C = { fg: css('--fg'), mut: css('--mut'), soft: css('--soft'), acc: css('--beat'), gold: css('--gold'), err: css('--err'), ok: css('--ok') };
   const pad = 14, t0 = sched.start - sched.stepDur, t1 = sched.end + sched.stepDur;
   const x = (t) => pad + ((t - t0) / (t1 - t0)) * (W - pad * 2);
   const midY = H * 0.5;

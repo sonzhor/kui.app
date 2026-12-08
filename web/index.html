@@ -5,73 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Küi · айтыс пен домбыра жаттықтырушысы</title>
 <meta name="description" content="Küi — айтыс пен домбыра ырғағының жаттықтырғышы: қазақ өлеңінің буыны, цезурасы мен ұйқасы, ЖИ-қарсылас, микрофон арқылы ырғақ жаттықтырғышы.">
-<meta name="theme-color" content="#EEF1F5">
+<meta name="theme-color" content="#f6f3eb">
 <meta name="application-name" content="Küi">
 <meta property="og:title" content="Küi (Күй) · айтыс пен домбыра жаттықтырушысы">
 <meta property="og:description" content="Қазақ өлеңінің буыны мен ұйқасын тексеретін, ЖИ-қарсыласпен айтысатын және домбыра ырғағын тыңдайтын жаттықтырушы.">
 <meta property="og:locale" content="kk_KZ">
 <link rel="manifest" href="kui.webmanifest">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B5FD8'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='20' text-anchor='middle' fill='%23E6B84C'%3EK%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+<link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="css/kui.css">
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Мазмұнға өту</a>
-<header class="wrap hero">
-  <div class="orn" aria-hidden="true"></div>
-  <div class="brand">
-    <div class="mark">
-      <h1 class="logo" aria-label="Küi (Күй)">K<i>ü</i>i</h1>
-      <span class="cyr" aria-hidden="true">Күй</span>
-    </div>
-    <p class="sub"><b>Айтыс пен домбыра жаттықтырушысы.</b> Жол жазыңыз немесе домбыра тартыңыз: Küi буын мен үлесті санап, қатені көрсетеді.</p>
-  </div>
-</header>
-<nav class="tabs" aria-label="Бөлімдер">
-  <div class="wrap">
-    <a href="#aytys" data-view="aytys">Айтыс</a>
-    <a href="#dombyra" data-view="dombyra">Домбыра</a>
-    <a href="#learn" data-view="learn">Үйрену</a>
-    <a href="#progress" data-view="progress">Жетістік</a>
-    <a href="#settings" data-view="settings">Баптау</a>
-    <a href="#about" data-view="about">Қалай жұмыс істейді</a>
-    <span class="spacer"></span>
-    <a href="#settings" class="pill hide-sm" id="profile-pill" title="Профиль және деңгей">Профиль</a>
-    <button type="button" class="iconbtn" id="theme-toggle" aria-label="Безендіру режимін ауыстыру" title="Көрініс">◐</button>
-  </div>
-</nav>
+<header class="mobile-bar"><a href="#home" class="mobile-brand"><img src="icon.svg" alt="">Küi</a><button type="button" id="menu-toggle" aria-controls="site-rail" aria-expanded="false"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#menu"></use></svg> Мәзір</button></header>
+<aside class="rail" id="site-rail">
+  <a class="identity" href="#home"><img src="icon.svg" width="48" height="48" alt=""><span>Küi<small>Күй</small></span></a>
+  <nav class="tabs" aria-label="Бөлімдер"><div class="nav-group">
+    <a href="#home" data-view="home"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#home"></use></svg><span>Басты бет</span></a>
+    <p class="nav-label">Шеберхана</p>
+    <a href="#verse" data-view="verse"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#verse"></use></svg><span>Өлең талдау</span></a>
+    <a href="#aytys" data-view="aytys"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#aytys"></use></svg><span>Айтыс</span></a>
+    <a href="#dombyra" data-view="dombyra"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#dombyra"></use></svg><span>Домбыра</span></a>
+    <a href="#learn" data-view="learn"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#learn"></use></svg><span>Үйрену</span></a>
+    <p class="nav-label">Жеке бөлім</p>
+    <a href="#progress" data-view="progress"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#progress"></use></svg><span>Жетістік</span></a>
+    <a href="#settings" data-view="settings"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#settings"></use></svg><span>Баптау</span></a>
+    <a href="#about" data-view="about"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#about"></use></svg><span>Анықтама</span></a>
+  </div></nav>
+  <a class="rail-profile" href="#settings"><span class="avatar" id="profile-initial">А</span><span id="profile-pill">Профиль</span><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#chevron"></use></svg></a>
+</aside>
+<div class="workspace">
+<header class="toolbar"><div class="breadcrumb"><a href="#home">Küi</a><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#chevron"></use></svg><span id="current-screen">Басты бет</span></div>
+<div class="tools"><span class="today"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#calendar"></use></svg><time id="today"></time></span><button id="theme-toggle" class="iconbtn" type="button" aria-label="Көріністі ауыстыру" title="Көріністі ауыстыру"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#sun"></use></svg></button></div></header>
 <main id="main" class="wrap" tabindex="-1">
   <p id="boot" class="note">Küi жүктелуде… Бұл мәтін жоғалмаса, бет файл ретінде ашылған немесе браузер ескірген: <code>start.bat</code> (Windows) немесе <code>start.sh</code> (macOS/Linux) іске қосып, <code>http://localhost:5173</code> ашыңыз.</p>
 
   <section class="view about" id="v-about" aria-labelledby="h-about" hidden>
     <h2 id="h-about">Қалай жұмыс істейді</h2>
     <p class="lead">Küi айтысқа дайындалуға және домбырада ырғақ ойнауға көмектеседі. Төменде нені тексеретіні және дәлдігінің шегі жазылған.</p>
-    <div class="grid halves">
-      <div class="card">
-        <h3>Буын және өлшем</h3>
-        <p>Қазақ сөзінің буыны дауысты дыбысқа негізделеді: қанша дауысты болса, сонша буын. «У» әрпі дауыстыдан кейін [w] болып айтылады да, буын құрамайды (<i>тау</i> — 1 буын), дауыссыздан кейін буын құрайды (<i>тұру</i> — 2). Жіңішкелік және айыру белгілері буын құрамайды.</p>
-        <p>Айтыс өлшемдері: 7 және 8 буын (жыр, цезура 4+3, 3+4, 4+4, 3+5, 5+3) және 11 буын (қара өлең, 3+4+4 және оның түрлері). Сөз аралығында дауыстылар қатар келсе (<i>келе алмай</i>), ақын оларды қосып айтуы мүмкін — Küi екі есепті де көрсетеді.</p>
-        <h3>Ұйқас</h3>
-        <p>Ұйқас сөздің соңғы буыны фонетикалық жазылуда салыстырылады: буынның дауыстысы, одан кейінгі және алдындағы дауыссыздар. Үндестік заңы бойынша дауысты жұптары (а/ә, ы/і, о/ө, ұ/ү), үндес дауыссыздар, грамматикалық ұйқас (бірдей жалғау) және редиф — соңғы сөздердің қайталануы ескеріледі.</p>
-        <h3>Сенімділік</h3>
-        <p>Кірме сөздер, латын әріптері, сандар және қысқарған сөздер әртүрлі оқылады. Ондайда Küi талдаудың сенімділігін төмендетіп, күмәнді сөздердің астын сызады.</p>
-      </div>
-      <div class="card">
-        <h3>ЖИ-қарсылас</h3>
-        <p>Сервер API кілтімен іске қосылса, жауапты тіл моделі шығарады. Содан кейін жауапты тексергіш қарайды: тілі, әр жолдың буыны, соңғы жолыңызбен ұйқасы, мағыналық байланысы (бөлек ЖИ-төреші) және қайталау. Тексеруден өтпесе, модель қателер тізімін алып, қайта жазады — үш әрекетке дейін.</p>
-        <p>Кілт болмаса, қарсылас өлшемі мен ұйқасы бойынша таңдалған офлайн жинақтағы жолдармен жауап береді. Бұл жағдайда репликаңыздың мағынасы ескерілмейді — хаттамада бұл белгіленеді.</p>
-        <h3>Микрофон арқылы ырғақ</h3>
-        <p>Küi соққыларды сигналдың спектрлік ағыны бойынша нақты уақытта табады (AudioWorklet), өлшенген дыбыс кідірісін шегеріп, соққыларды метрономмен салыстырады. Уақыты, өткізілген және артық соққылар, үзіліске түскен соққылар, екпіндердің салыстырмалы қаттылығы, қарқын және оның ауытқуы бағаланады.</p>
-        <p><strong>Шектеу:</strong> қағыстың бағытын (төмен/жоғары) және қай ішек дыбыстағанын бір микрофон арқылы сенімді анықтау мүмкін емес. Ырғақтағы көрсеткілер — тексеру емес, кеңес.</p>
-        <h3>Деректер</h3>
-        <p>Жетістік браузерде сақталады. Серверге тек айтыс репликалары (ЖИ үшін) және, өзіңіз қаласаңыз, құпия кілтпен жетістігіңіз жіберіледі. Ырғақ жаттықтырғышы мен калибрлеу дыбысы тек браузерде өңделеді және сақталмайды. Жолдарды дауыспен енгізу браузердің сөйлеуді тану қызметі арқылы жұмыс істейді (Chrome-да — Google серверлерінде).</p>
-      </div>
+    <div class="reference-list">
+      <details open><summary>Буын және өлшем</summary><div><p>Қазақ сөзінің буыны дауысты дыбысқа негізделеді: қанша дауысты болса, сонша буын. «У» әрпі дауыстыдан кейін [w] болып айтылады да, буын құрамайды (<i>тау</i> — 1 буын), дауыссыздан кейін буын құрайды (<i>тұру</i> — 2). Жіңішкелік және айыру белгілері буын құрамайды.</p>
+        <p>Айтыс өлшемдері: 7 және 8 буын (жыр, цезура 4+3, 3+4, 4+4, 3+5, 5+3) және 11 буын (қара өлең, 3+4+4 және оның түрлері). Сөз аралығында дауыстылар қатар келсе (<i>келе алмай</i>), ақын оларды қосып айтуы мүмкін — Küi екі есепті де көрсетеді.</p></div></details>
+      <details><summary>Ұйқас</summary><div><p>Ұйқас сөздің соңғы буыны фонетикалық жазылуда салыстырылады: буынның дауыстысы, одан кейінгі және алдындағы дауыссыздар. Үндестік заңы бойынша дауысты жұптары (а/ә, ы/і, о/ө, ұ/ү), үндес дауыссыздар, грамматикалық ұйқас (бірдей жалғау) және редиф — соңғы сөздердің қайталануы ескеріледі.</p></div></details>
+      <details><summary>Сенімділік</summary><div><p>Кірме сөздер, латын әріптері, сандар және қысқарған сөздер әртүрлі оқылады. Ондайда Küi талдаудың сенімділігін төмендетіп, күмәнді сөздердің астын сызады.</p></div></details>
+      <details><summary>ЖИ-қарсылас</summary><div><p>Сервер API кілтімен іске қосылса, жауапты тіл моделі шығарады. Содан кейін жауапты тексергіш қарайды: тілі, әр жолдың буыны, соңғы жолыңызбен ұйқасы, мағыналық байланысы (бөлек ЖИ-төреші) және қайталау. Тексеруден өтпесе, модель қателер тізімін алып, қайта жазады — үш әрекетке дейін.</p>
+        <p>Кілт болмаса, қарсылас өлшемі мен ұйқасы бойынша таңдалған офлайн жинақтағы жолдармен жауап береді. Бұл жағдайда репликаңыздың мағынасы ескерілмейді — хаттамада бұл белгіленеді.</p></div></details>
+      <details><summary>Микрофон арқылы ырғақ</summary><div><p>Küi соққыларды сигналдың спектрлік ағыны бойынша нақты уақытта табады (AudioWorklet), өлшенген дыбыс кідірісін шегеріп, соққыларды метрономмен салыстырады. Уақыты, өткізілген және артық соққылар, үзіліске түскен соққылар, екпіндердің салыстырмалы қаттылығы, қарқын және оның ауытқуы бағаланады.</p>
+        <p><strong>Шектеу:</strong> қағыстың бағытын (төмен/жоғары) және қай ішек дыбыстағанын бір микрофон арқылы сенімді анықтау мүмкін емес. Ырғақтағы көрсеткілер — тексеру емес, кеңес.</p></div></details>
+      <details><summary>Деректер</summary><div><p>Жетістік браузерде сақталады. Серверге тек айтыс репликалары (ЖИ үшін) және, өзіңіз қаласаңыз, құпия кілтпен жетістігіңіз жіберіледі. Ырғақ жаттықтырғышы мен калибрлеу дыбысы тек браузерде өңделеді және сақталмайды. Жолдарды дауыспен енгізу браузердің сөйлеуді тану қызметі арқылы жұмыс істейді (Chrome-да — Google серверлерінде).</p></div></details>
     </div>
   </section>
 </main>
+</div>
 <div id="toasts" class="toasts" aria-live="polite"></div>
 </body>
 </html>

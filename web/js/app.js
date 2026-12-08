@@ -9,6 +9,8 @@ import { KuiApi } from './ai/api.js';
 import { Rival } from './ai/rival.js';
 import { engine } from './audio/engine.js';
 import { dailyTasks, applyResult } from './learn/daily.js';
+import { createHome } from './ui/home.js';
+import { createPoetry } from './ui/poetry.js';
 import { createAytys } from './ui/aytys.js';
 import { createDombyra } from './ui/dombyra.js';
 import { createLearn } from './ui/learn.js';
@@ -73,11 +75,25 @@ export function createApp({ storage = new Storage(), api = new KuiApi(), now = (
   }
   storage.onChange((e) => { if (e.type === 'error') toast('Деректерді сақтау мүмкін болмады: браузер жады толы немесе тыйым салынған.', { type: 'error' }); });
 
-  const views = [createAytys(ctx), createDombyra(ctx), createLearn(ctx), createProgress(ctx), createSettings(ctx)];
+  const views = [createHome(ctx), createPoetry(ctx), createAytys(ctx), createDombyra(ctx), createLearn(ctx), createProgress(ctx), createSettings(ctx)];
+  const sections = views.filter(v => v.id !== 'home').map(v => v.root);
+  const about = $('#v-about');
+  if (about) sections.push(about);
+  for (const section of sections) {
+    const heading = section.querySelector('h2');
+    const intro = section.querySelector('.lead');
+    const header = document.createElement('header');
+    header.className = 'view-head';
+    heading.before(header);
+    header.append(heading);
+    if (intro) header.append(intro);
+  }
   const router = createRouter(views, ctx);
 
   function updateHeader() {
     const el = $('#profile-pill');
+    const avatar = $('#profile-initial');
+    if (avatar) avatar.textContent = ctx.profile().name.slice(0, 1);
     if (el) el.textContent = `${ctx.profile().name} · ${ctx.level().name}`;
   }
 
@@ -106,23 +122,36 @@ function createRouter(views, ctx) {
       if (a.dataset.view === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     const v = byId[id];
-    if (v && v.show) v.show(pendingParams);
+    const params = pendingParams;
     pendingParams = null;
-    document.title = `Küi · ${v ? v.title : 'Қалай жұмыс істейді'}`;
+    if (v && v.show) v.show(params);
+    if (current !== id) return;
+    const title = v ? v.title : 'Анықтама';
+    const crumb = $('#current-screen');
+    if (crumb) crumb.textContent = title;
+    document.title = `Küi · ${title}`;
   }
 
-  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  window.addEventListener('hashchange', () => {
+    if (!main.isConnected || location.hash === '#main') return;
+    show(location.hash.slice(1) || 'home');
+    focusHeading();
+  });
+
+  function focusHeading() {
+    const heading = document.getElementById('h-' + current);
+    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+    window.scrollTo({ top: 0 });
+  }
   return {
     go(id, params) {
       pendingParams = params || null;
       if (location.hash.slice(1) !== id) history.pushState(null, '', '#' + id);
       show(id);
-      const h = $(`#h-${id}`);
-      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
-      window.scrollTo({ top: 0 });
+      if (current === id) focusHeading();
     },
-    start() { const b = $('#boot'); if (b) b.remove(); show(location.hash.slice(1) || 'aytys'); },
-    rerender() { show(current || 'aytys'); },
+    start() { const b = $('#boot'); if (b) b.remove(); show(location.hash.slice(1) || 'home'); },
+    rerender() { show(current || 'home'); },
     get current() { return current; },
   };
 }
@@ -133,6 +162,21 @@ if (typeof document !== 'undefined' && document.getElementById('main') && !globa
     const app = createApp();
     app.ctx.applyTheme();
     app.updateHeader();
+    const menu = $('#menu-toggle');
+    function setMenu(open) {
+      menu.setAttribute('aria-expanded', String(open));
+      $('#site-rail').classList.toggle('open', open);
+    }
+    menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') === 'false'));
+    $('#site-rail').addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+        setMenu(false); menu.focus();
+      }
+    });
+    const date = new Date();
+    $('#today').dateTime = date.toLocaleDateString('sv-SE');
+    $('#today').textContent = date.getDate() + ' ' + ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'][date.getMonth()];
     app.router.start();
     $('#theme-toggle').addEventListener('click', () => {
       const order = ['auto', 'light', 'dark'];

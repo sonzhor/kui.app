@@ -87,3 +87,14 @@ export function fmtDate(ts) {
   const d = new Date(ts);
   return d.toLocaleString('kk-KZ', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
+
+export function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'glyph');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS(ns, 'use');
+  use.setAttribute('href', 'assets/icons.svg#' + name);
+  svg.append(use);
+  return svg;
+}
