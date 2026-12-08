@@ -21,7 +21,7 @@ export function createLearn(ctx) {
 
   root.append(
     h('h2', { id: 'h-learn' }, 'Үйрену'),
-    h('p', { class: 'lead' }, 'Буын, ұйқас, суырыпсалма және ырғаққа арналған қысқа жаттығулар. Қиындығы деңгейге байланысты; нәтижелер жетістікке жазылады.'),
+    h('p', { class: 'lead' }, 'Қысқа ойын-жаттығулар: буын сана, ұйқас тап, ырғақ ұста. Әр жаттығу ұпай береді.'),
     h('div', { class: 'grid halves' },
       h('div', { class: 'card' }, h('h3', null, 'Бүгінгі тапсырмалар'), dailyBox),
       h('div', { class: 'card' }, h('h3', null, 'Ұсыныстар'), adviceBox)),

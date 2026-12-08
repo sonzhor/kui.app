@@ -80,6 +80,13 @@ export function createApp({ storage = new Storage(), api = new KuiApi(), now = (
   const sections = views.filter(v => v.id !== 'home').map(v => v.root);
   const about = $('#v-about');
   if (about) sections.push(about);
+  // Три шага «как пользоваться» под заголовком мастерской: школьник понимает экран с первого раза.
+  const HOWTO = {
+    'v-verse': ['Өлшемді таңда: 7, 8 немесе 11 буын', 'Өлең жолдарын жаз', 'Буын мен ұйқасты оң жақтан көр'],
+    'v-aytys': ['Буын санын таңда', 'Жолдарыңды жазып, «Жіберу» бас', 'Қарсыластың жауабын оқып, сөзді жалғастыр'],
+    'v-dombyra': ['Ырғақ пен қарқынды таңда', '«Үлгіні тыңдау» арқылы есту', '«Микрофонмен ойнау» басып, домбыраны тарт'],
+    'v-learn': ['Бүгінгі тапсырманы таңда', '«Бастау» бас', 'Ұпай жинап, деңгейіңді көтер'],
+  };
   for (const section of sections) {
     const heading = section.querySelector('h2');
     const intro = section.querySelector('.lead');
@@ -88,6 +95,14 @@ export function createApp({ storage = new Storage(), api = new KuiApi(), now = (
     heading.before(header);
     header.append(heading);
     if (intro) header.append(intro);
+    const steps = HOWTO[section.id];
+    if (steps) {
+      const ol = document.createElement('ol');
+      ol.className = 'howto';
+      ol.setAttribute('aria-label', 'Қалай ойнаймыз');
+      steps.forEach((text) => { const li = document.createElement('li'); li.textContent = text; ol.append(li); });
+      header.after(ol);
+    }
   }
   const router = createRouter(views, ctx, updateHeader);
 
@@ -185,11 +200,12 @@ if (typeof document !== 'undefined' && document.getElementById('main') && !globa
     $('#today').textContent = date.getDate() + ' ' + ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'][date.getMonth()];
     app.router.start();
     $('#theme-toggle').addEventListener('click', () => {
-      const order = ['auto', 'light', 'dark'];
-      const next = order[(order.indexOf(app.ctx.settings().theme) + 1) % 3];
+      // Кнопка просто переключает ашық ↔ қараңғы; «жүйе бойынша» остаётся в «Баптау».
+      const cur = document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const next = cur === 'dark' ? 'light' : 'dark';
       app.ctx.updateSettings({ theme: next });
       app.ctx.applyTheme();
-      toast(`Көрініс: ${{ auto: 'жүйе бойынша', light: 'ашық', dark: 'қараңғы' }[next]}.`, { timeout: 2000 });
+      toast(`Көрініс: ${next === 'dark' ? 'қараңғы' : 'ашық'}.`, { timeout: 2000 });
     });
     if (location.protocol === 'file:') toast('Küi файл ретінде ашылған: бұлай модульдер мен микрофон жұмыс істемейді. start.bat / start.sh іске қосып, http://localhost:5173 ашыңыз.', { type: 'error', timeout: 0 });
     globalThis.__KUI_APP__ = app;

@@ -20,9 +20,9 @@ export function createPoetry(ctx) {
       : h('p', { class: 'empty' }, 'Өлең жолдарын енгізіңіз. Әр жолдың буыны мен ұйқасы осында көрінеді.'));
   }
   root.append(h('h2', { id: 'h-verse' }, 'Өлең талдау'),
-    h('p', { class: 'lead' }, 'Әр жолды оқып, буынын, бунағын және шумақтың ұйқасын салыстырыңыз.'),
+    h('p', { class: 'lead' }, 'Өлеңіңді жаз — Küi әр жолдың буынын санап, ұйқасын көрсетеді.'),
     h('div', { class: 'grid halves' },
-      h('div', { class: 'card' }, h('h3', null, h('label', { for: 'poem' }, 'Өлең жолдары')),
+      h('div', { class: 'card' }, h('h3', null, h('label', { for: 'poem' }, 'Өлеңіңді жаз')),
         h('div', { class: 'row' }, segmented('Өлшем', [7, 8, 11].map(v => [v, v + ' буын']), meter, v => { meter = v; render(); })),
         input),
       h('div', { class: 'card' }, h('h3', null, 'Талдау нәтижесі'), summary, result)));

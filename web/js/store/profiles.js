@@ -4,7 +4,7 @@
 export const DEFAULT_SETTINGS = {
   meter: 8,
   lines: 2,
-  theme: 'auto',
+  theme: 'light',      // по умолчанию светлая тема; тёмную включают кнопкой
   tol: 0.07,
   latency: null,       // {value, method:'loopback'|'tap'|'manual', at, device}
   gateDb: -55,

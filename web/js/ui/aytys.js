@@ -80,7 +80,7 @@ export function createAytys(ctx) {
 
   root.append(
     h('h2', { id: 'h-aytys' }, 'Айтыс'),
-    h('p', { class: 'lead' }, 'Сөз сайысы: қарсыласқа оның соңғы жолымен ұйқастырып, өлшемін сақтап жауап беріңіз. Küi буынды санап, цезура мен ұйқасты табады, ал қарсылас сізге жауап қайтарады.'),
+    h('p', { class: 'lead' }, 'Қарсыласқа өлеңмен жауап бер: буын санын сақта, соңғы сөзін ұйқастыр.'),
     h('div', { class: 'grid two' },
       h('div', { class: 'card' },
         h('div', { class: 'row' }, meterSeg, linesSeg, h('span', { style: { flex: 1 } }), pill),
@@ -88,7 +88,8 @@ export function createAytys(ctx) {
         h('label', { for: 'aytys-input', class: 'sr-only' }, 'Сіздің репликаңыз'),
         input, helpLine,
         h('div', { class: 'row' }, sendBtn, voiceBtn, openBtn, resetBtn),
-        status, paceEl, liveBox, voiceNote),
+        status, paceEl, liveBox,
+        h('details', { class: 'more-box' }, h('summary', null, 'Дауыспен енгізу туралы'), voiceNote)),
       h('div', { class: 'card flat' }, h('h3', null, 'Хаттама'), log)));
 
   function toggleVoice() {
