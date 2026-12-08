@@ -108,8 +108,16 @@ export class Progress {
 
   dailyDone(day) { return this.state.daily[day] || []; }
 
+  dailyXP() {
+    if (Number.isFinite(this.state.dailyXP)) return this.state.dailyXP;
+    return Object.values(this.state.daily || {}).reduce((sum, ids) =>
+      sum + (Array.isArray(ids) ? new Set(ids).size * 20 : 0), 0);
+  }
+
   markDaily(day, taskId) {
     const done = new Set(this.dailyDone(day));
+    if (done.has(taskId)) return;
+    this.state.dailyXP = this.dailyXP() + 20;
     done.add(taskId);
     this.state.daily = { ...this.state.daily, [day]: [...done] };
     // храним только последние 60 дней

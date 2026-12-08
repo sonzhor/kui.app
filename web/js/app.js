@@ -52,6 +52,7 @@ export function createApp({ storage = new Storage(), api = new KuiApi(), now = (
         if (t.kind === 'rhythm' && (result.pattern !== t.exercise.pattern || result.bpm < t.exercise.bpm)) continue;
         if (applyResult(t, counters, result)) {
           ctx.progress().markDaily(day, t.id);
+          updateHeader();
           toast(`Күнделікті тапсырма орындалды: ${t.title}`, { type: 'success' });
         }
       }
@@ -88,12 +89,16 @@ export function createApp({ storage = new Storage(), api = new KuiApi(), now = (
     header.append(heading);
     if (intro) header.append(intro);
   }
-  const router = createRouter(views, ctx);
+  const router = createRouter(views, ctx, updateHeader);
 
   function updateHeader() {
     const el = $('#profile-pill');
     const avatar = $('#profile-initial');
     if (avatar) avatar.textContent = ctx.profile().name.slice(0, 1);
+    const p = ctx.progress();
+    if ($('#xp')) $('#xp').textContent = (p.skills().reduce((sum, skill) => sum + skill.xp, 0) + p.dailyXP()) + ' XP';
+    if ($('#streak')) $('#streak').textContent = p.stats().streak;
+    if ($('#level-tag')) $('#level-tag').textContent = 'LVL ' + (1 + LEVELS.findIndex(l => l.id === ctx.level().id));
     if (el) el.textContent = `${ctx.profile().name} · ${ctx.level().name}`;
   }
 
@@ -101,7 +106,7 @@ export function createApp({ storage = new Storage(), api = new KuiApi(), now = (
 }
 
 /** Маршруты по хэшу: #aytys, #dombyra, #learn, #progress, #settings, #about. */
-function createRouter(views, ctx) {
+function createRouter(views, ctx, updateHeader) {
   const main = $('#main');
   const byId = Object.fromEntries(views.map((v) => [v.id, v]));
   const mounted = new Set();
@@ -109,6 +114,7 @@ function createRouter(views, ctx) {
   let pendingParams = null;
 
   function show(id) {
+    updateHeader();
     const about = $('#v-about');
     if (!byId[id] && id !== 'about') id = 'aytys';
     if (current && byId[current] && byId[current].hide) byId[current].hide();
