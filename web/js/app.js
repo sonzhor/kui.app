@@ -139,7 +139,7 @@ function createRouter(views, ctx, updateHeader) {
     }
     if (about) about.hidden = id !== 'about';
     current = id;
-    document.querySelectorAll('nav.tabs a[data-view]').forEach((a) => {
+    document.querySelectorAll('nav.tabs a[data-view], .mobile-links a[data-view]').forEach((a) => {
       if (a.dataset.view === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     const v = byId[id];

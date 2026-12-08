@@ -607,3 +607,29 @@ details.more-box > .note { margin: 0 14px 12px; }
 @media (max-width: 560px) { .cover::before { inset: -20px -50px auto auto; } }
 /* Заголовок получает фокус программно при смене экрана: рамка не нужна */
 [tabindex="-1"]:focus { outline: none; }
+
+/* Телефон: төменгі мәзір iPhone қосымшасындағыдай (иконка + қысқа жазу) */
+.tabbar, .mobile-links { display: none; }
+@media (max-width: 760px) {
+  #site-rail, #menu-toggle { display: none !important; }
+  .mobile-bar { padding: 8px 14px; background: color-mix(in srgb, var(--card) 85%, transparent); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px); }
+  .mobile-links { display: flex; gap: 6px; }
+  .mobile-links a { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--bg); color: var(--mut); }
+  .mobile-links a[aria-current="page"], .mobile-links a:hover { background: var(--selected-bg); color: var(--acc); }
+  .tabbar { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--card) 82%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    border-top: .5px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+  .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 50px; padding: 4px 0; border-radius: 12px;
+    color: var(--mut); text-decoration: none; font: 600 10.5px/1.1 var(--sans); letter-spacing: .01em; background: none; -webkit-tap-highlight-color: transparent; }
+  .tabbar a::before { display: none !important; }
+  .tabbar a .glyph { width: 25px; height: 25px; transition: transform .2s ease; }
+  .tabbar a:hover { background: none; color: var(--fg); }
+  .tabbar a[aria-current="page"] { color: var(--acc); background: none; }
+  .tabbar a[aria-current="page"] .glyph { color: var(--acc); transform: translateY(-1px) scale(1.06); }
+  .tabbar a[aria-current="page"] span { font-weight: 750; }
+  .tabbar a:active .glyph { transform: scale(.9); }
+  body { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+  main.wrap { padding-bottom: 24px; }
+  .toasts { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+}

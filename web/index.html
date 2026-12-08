@@ -17,7 +17,20 @@
 </head>
 <body>
 <a class="skip" href="#main">Мазмұнға өту</a>
-<header class="mobile-bar"><a href="#home" class="mobile-brand"><img src="assets/kui-logo.png" alt="">Küi</a><button type="button" id="menu-toggle" aria-controls="site-rail" aria-expanded="false"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#menu"></use></svg> Мәзір</button></header>
+<header class="mobile-bar"><a href="#home" class="mobile-brand"><img src="assets/kui-logo.png" alt="">Küi</a>
+  <nav class="mobile-links" aria-label="Қосымша беттер">
+    <a href="#progress" data-view="progress" aria-label="Жетістік"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#progress"></use></svg></a>
+    <a href="#settings" data-view="settings" aria-label="Баптау"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#settings"></use></svg></a>
+    <a href="#about" data-view="about" aria-label="Анықтама"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#about"></use></svg></a>
+  </nav>
+  <button type="button" id="menu-toggle" aria-controls="site-rail" aria-expanded="false" hidden><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#menu"></use></svg> Мәзір</button></header>
+<nav class="tabs tabbar" aria-label="Негізгі бөлімдер">
+  <a href="#home" data-view="home"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#home"></use></svg><span>Басты</span></a>
+  <a href="#verse" data-view="verse"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#verse"></use></svg><span>Өлең</span></a>
+  <a href="#aytys" data-view="aytys"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#aytys"></use></svg><span>Айтыс</span></a>
+  <a href="#dombyra" data-view="dombyra"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#dombyra"></use></svg><span>Домбыра</span></a>
+  <a href="#learn" data-view="learn"><svg class="glyph" aria-hidden="true"><use href="assets/icons.svg#learn"></use></svg><span>Үйрену</span></a>
+</nav>
 <aside class="rail" id="site-rail">
   <a class="identity" href="#home"><img src="assets/kui-logo.png" width="48" height="48" alt=""><span>Küi<small>Күй</small></span></a>
   <nav class="tabs" aria-label="Бөлімдер"><div class="nav-group">
